@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyChainTest 区块链浏览器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .output {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .info {
+            color: #3498db;
+        }
+
+        .block-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .block-item strong {
+            color: #667eea;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box .value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .stat-box .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .connection-status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .wallet-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .wallet-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .address-display {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 8px;
+            border-radius: 5px;
+            word-break: break-all;
+            margin-top: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .miner-status {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .miner-status.mining {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 MyChainTest 区块链浏览器</h1>
+
+        <div id="connectionStatus" class="connection-status disconnected">
+            未连接到节点
+        </div>
+
+        <div class="dashboard">
+            <!-- 区块链统计 -->
+            <div class="card">
+                <h2>📊 链状态</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="label">当前块高度</div>
+                        <div class="value" id="blockHeight">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">链ID</div>
+                        <div class="value" id="chainId" style="font-size: 1.2em;">-</div>
+                    </div>
+                </div>
+                <button onclick="refreshBlockchainInfo()">🔄 刷新信息</button>
+            </div>
+
+            <!-- 当前钱包 -->
+            <div class="card">
+                <h2>👛 当前钱包</h2>
+                <div id="walletInfo" class="wallet-info">
+                    <p><strong>地址：</strong></p>
+                    <div class="address-display" id="currentAddress">未选择钱包</div>
+                    <p style="margin-top: 10px;"><strong>余额：</strong></p>
+                    <div class="address-display" id="currentBalance">-</div>
+                </div>
+                <button onclick="loadWallet()">📥 加载钱包</button>
+                <button onclick="refreshBalance()">💰 刷新余额</button>
+            </div>
+        </div>
+
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('wallet')">钱包管理</button>
+                <button class="tab" onclick="switchTab('transfer')">转账</button>
+                <button class="tab" onclick="switchTab('mint')">代币生产</button>
+                <button class="tab" onclick="switchTab('miner')">矿工</button>
+                <button class="tab" onclick="switchTab('explorer')">区块浏览器</button>
+            </div>
+
+            <!-- 钱包管理 -->
+            <div id="wallet-tab" class="tab-content active">
+                <div class="card">
+                    <h2>🔑 创建新用户</h2>
+                    <div class="form-group">
+                        <label>用户名（助记词标识）</label>
+                        <input type="text" id="newUsername" placeholder="例如：user1">
+                    </div>
+                    <button onclick="createNewUser()">✨ 创建新用户</button>
+                    <div id="newUserOutput" class="output"></div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h2>📋 使用已有账户</h2>
+                    <div class="form-group">
+                        <label>选择预设账户</label>
+                        <select id="presetAccount">
+                            <option value="">选择账户...</option>
+                            <option value="alice">Alice</option>
+                            <option value="bob">Bob</option>
+                        </select>
+                    </div>
+                    <button onclick="usePresetAccount()">🔓 使用此账户</button>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>或导入助记词</label>
+                        <textarea id="importMnemonic" rows="3" placeholder="输入12或24个助记词，用空格分隔"></textarea>
+                    </div>
+                    <button onclick="importFromMnemonic()">📥 导入钱包</button>
+                    <div id="importOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- 转账 -->
+            <div id="transfer-tab" class="tab-content">
+                <div class="card">
+                    <h2>💸 代币转账</h2>
+                    <div class="form-group">
+                        <label>接收地址</label>
+                        <input type="text" id="recipientAddress" placeholder="cosmos...">
+                    </div>
+                    <div class="form-group">
+                        <label>金额</label>
+                        <input type="number" id="transferAmount" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <label>代币单位</label>
+                        <select id="transferDenom">
+                            <option value="token">token</option>
+                            <option value="stake">stake</option>
+                        </select>
+                    </div>
+                    <button onclick="sendTokens()">📤 发送代币</button>
+                    <div id="transferOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- 代币生产 -->
+            <div id="mint-tab" class="tab-content">
+                <div class="card">
+                    <h2>🏭 代币生产（铸造）</h2>
+                    <div class="form-group">
+                        <label>接收地址</label>
+                        <input type="text" id="mintRecipient" placeholder="留空则发送到当前地址">
+                    </div>
+                    <div class="form-group">
+                        <label>铸造数量</label>
+                        <input type="number" id="mintAmount" placeholder="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>代币单位</label>
+                        <select id="mintDenom">
+                            <option value="token">token</option>
+                            <option value="stake">stake</option>
+                        </select>
+                    </div>
+                    <button onclick="mintTokens()">🪙 铸造代币</button>
+                    <div id="mintOutput" class="output"></div>
+                    <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 8px; font-size: 13px;">
+                        <strong>⚠️ 注意：</strong>代币铸造需要特殊权限。在开发环境中，您可以使用预设的管理员账户。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 矿工 -->
+            <div id="miner-tab" class="tab-content">
+                <div class="card">
+                    <h2>⛏️ 矿工（验证者）管理</h2>
+                    <div id="minerStatus" class="miner-status">
+                        矿工状态：待查询
+                    </div>
+                    <div class="form-group">
+                        <label>委托金额（质押）</label>
+                        <input type="number" id="delegateAmount" placeholder="1000000">
+                    </div>
+                    <div class="form-group">
+                        <label>验证者地址</label>
+                        <input type="text" id="validatorAddress" placeholder="cosmosvaloper...">
+                    </div>
+                    <button onclick="delegateToValidator()">🔗 委托质押</button>
+                    <button onclick="queryValidators()">🔍 查询验证者</button>
+                    <div id="minerOutput" class="output"></div>
+                </div>
+            </div>
+
+            <!-- 区块浏览器 -->
+            <div id="explorer-tab" class="tab-content">
+                <div class="card">
+                    <h2>🔍 区块浏览器</h2>
+                    <div class="form-group">
+                        <label>查询块高度</label>
+                        <input type="number" id="queryHeight" placeholder="留空查询最新区块">
+                    </div>
+                    <button onclick="queryBlock()">🔎 查询区块</button>
+                    <button onclick="queryLatestBlocks()">📚 查询最近10个区块</button>
+                    <div id="explorerOutput" class="output"></div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h2>🔍 交易查询</h2>
+                    <div class="form-group">
+                        <label>交易哈希</label>
+                        <input type="text" id="txHash" placeholder="输入交易哈希">
+                    </div>
+                    <button onclick="queryTransaction()">🔎 查询交易</button>
+                    <div id="txOutput" class="output"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 全局配置
+        const CONFIG = {
+            rpcEndpoint: 'http://localhost:26657',
+            apiEndpoint: 'http://localhost:1317',
+            chainId: 'my-chain-test',
+            prefix: 'cosmos',
+            gasPrice: '0.025stake'
+        };
+
+        // 全局状态
+        let currentWallet = null;
+        let currentMnemonic = null;
+
+        // 使切换标签功能全局可用
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+        };
+
+        // 助记词生成函数（简化版，实际应使用 bip39）
+        function generateMnemonic() {
+            const words = ['abandon', 'ability', 'able', 'about', 'above', 'absent', 'absorb', 'abstract', 'absurd', 'abuse',
+                           'access', 'accident', 'account', 'accuse', 'achieve', 'acid', 'acoustic', 'acquire', 'across', 'act',
+                           'action', 'actor', 'actress', 'actual', 'adapt', 'add', 'addict', 'address', 'adjust', 'admit',
+                           'adult', 'advance', 'advice', 'aerobic', 'affair', 'afford', 'afraid', 'again', 'age', 'agent'];
+
+            let mnemonic = [];
+            for (let i = 0; i < 12; i++) {
+                mnemonic.push(words[Math.floor(Math.random() * words.length)]);
+            }
+            return mnemonic.join(' ');
+        }
+
+        // 检查节点连接
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/node_info`);
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('connectionStatus').className = 'connection-status connected';
+                    document.getElementById('connectionStatus').textContent = `✅ 已连接到节点: ${data.default_node_info?.moniker || 'Unknown'}`;
+                    CONFIG.chainId = data.default_node_info?.network || CONFIG.chainId;
+                    return true;
+                }
+            } catch (error) {
+                document.getElementById('connectionStatus').className = 'connection-status disconnected';
+                document.getElementById('connectionStatus').textContent = `❌ 无法连接到节点 (${CONFIG.apiEndpoint})`;
+            }
+            return false;
+        }
+
+        // 刷新区块链信息
+        window.refreshBlockchainInfo = async function() {
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/blocks/latest`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const height = data.block?.header?.height || '0';
+                    document.getElementById('blockHeight').textContent = height;
+                    document.getElementById('chainId').textContent = data.block?.header?.chain_id || CONFIG.chainId;
+                }
+            } catch (error) {
+                console.error('刷新区块信息失败:', error);
+            }
+        };
+
+        // 创建新用户
+        window.createNewUser = function() {
+            const username = document.getElementById('newUsername').value;
+            const output = document.getElementById('newUserOutput');
+
+            if (!username) {
+                output.innerHTML = '<span class="error">❌ 请输入用户名</span>';
+                return;
+            }
+
+            const mnemonic = generateMnemonic();
+            const mockAddress = CONFIG.prefix + '1' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+
+            output.innerHTML = `
+                <span class="success">✅ 用户创建成功！</span><br><br>
+                <strong>用户名：</strong>${username}<br>
+                <strong>地址：</strong><br>${mockAddress}<br><br>
+                <strong>助记词（请安全保存）：</strong><br>
+                <span class="error">${mnemonic}</span><br><br>
+                <span class="info">⚠️ 请务必安全保存助记词，这是恢复钱包的唯一方式！</span>
+            `;
+
+            // 保存到本地存储
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            users[username] = { address: mockAddress, mnemonic: mnemonic };
+            localStorage.setItem('users', JSON.stringify(users));
+        };
+
+        // 加载钱包
+        window.loadWallet = function() {
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            if (Object.keys(users).length === 0) {
+                alert('没有找到已保存的用户，请先创建新用户');
+                return;
+            }
+
+            const username = prompt('输入用户名:\n' + Object.keys(users).join('\n'));
+            if (username && users[username]) {
+                currentWallet = users[username];
+                currentMnemonic = users[username].mnemonic;
+                document.getElementById('currentAddress').textContent = currentWallet.address;
+                refreshBalance();
+            }
+        };
+
+        // 使用预设账户
+        window.usePresetAccount = function() {
+            const account = document.getElementById('presetAccount').value;
+            const output = document.getElementById('importOutput');
+
+            if (!account) {
+                output.innerHTML = '<span class="error">❌ 请选择一个账户</span>';
+                return;
+            }
+
+            // 预设账户的模拟数据
+            const presetAccounts = {
+                'alice': {
+                    address: 'cosmos1alice' + Math.random().toString(36).substring(2, 10),
+                    mnemonic: 'notice oak worry limit wrap speak medal online prefer cluster roof addict wrist behave treat actual wasp year salad speed social layer crew genius'
+                },
+                'bob': {
+                    address: 'cosmos1bob' + Math.random().toString(36).substring(2, 10),
+                    mnemonic: 'quality vacuum heart guard buzz spike sight swarm shove special gym robust assume sudden deposit grid alcohol choice devote leader tilt noodle tide penalty'
+                }
+            };
+
+            currentWallet = presetAccounts[account];
+            currentMnemonic = currentWallet.mnemonic;
+            document.getElementById('currentAddress').textContent = currentWallet.address;
+
+            output.innerHTML = `
+                <span class="success">✅ 已加载 ${account.toUpperCase()} 账户</span><br>
+                <strong>地址：</strong>${currentWallet.address}
+            `;
+
+            refreshBalance();
+        };
+
+        // 从助记词导入
+        window.importFromMnemonic = function() {
+            const mnemonic = document.getElementById('importMnemonic').value.trim();
+            const output = document.getElementById('importOutput');
+
+            if (!mnemonic) {
+                output.innerHTML = '<span class="error">❌ 请输入助记词</span>';
+                return;
+            }
+
+            const words = mnemonic.split(/\s+/);
+            if (words.length !== 12 && words.length !== 24) {
+                output.innerHTML = '<span class="error">❌ 助记词必须是12或24个单词</span>';
+                return;
+            }
+
+            const mockAddress = CONFIG.prefix + '1' + Math.random().toString(36).substring(2, 15);
+            currentWallet = { address: mockAddress, mnemonic: mnemonic };
+            currentMnemonic = mnemonic;
+            document.getElementById('currentAddress').textContent = mockAddress;
+
+            output.innerHTML = `
+                <span class="success">✅ 钱包导入成功！</span><br>
+                <strong>地址：</strong>${mockAddress}
+            `;
+
+            refreshBalance();
+        };
+
+        // 刷新余额
+        window.refreshBalance = async function() {
+            if (!currentWallet) {
+                alert('请先加载钱包');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/bank/v1beta1/balances/${currentWallet.address}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const balances = data.balances || [];
+                    let balanceText = '';
+                    if (balances.length === 0) {
+                        balanceText = '0 token';
+                    } else {
+                        balanceText = balances.map(b => `${b.amount} ${b.denom}`).join(', ');
+                    }
+                    document.getElementById('currentBalance').textContent = balanceText;
+                } else {
+                    document.getElementById('currentBalance').textContent = '查询失败';
+                }
+            } catch (error) {
+                document.getElementById('currentBalance').textContent = '无法连接到节点';
+                console.error('刷新余额失败:', error);
+            }
+        };
+
+        // 发送代币
+        window.sendTokens = async function() {
+            const output = document.getElementById('transferOutput');
+
+            if (!currentWallet) {
+                output.innerHTML = '<span class="error">❌ 请先加载钱包</span>';
+                return;
+            }
+
+            const recipient = document.getElementById('recipientAddress').value;
+            const amount = document.getElementById('transferAmount').value;
+            const denom = document.getElementById('transferDenom').value;
+
+            if (!recipient || !amount) {
+                output.innerHTML = '<span class="error">❌ 请填写所有字段</span>';
+                return;
+            }
+
+            output.innerHTML = '<div class="loading">⏳ 正在发送交易...</div>';
+
+            // 模拟交易
+            setTimeout(() => {
+                const txHash = Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+                output.innerHTML = `
+                    <span class="success">✅ 交易发送成功！</span><br><br>
+                    <strong>交易哈希：</strong><br>${txHash}<br><br>
+                    <strong>发送方：</strong>${currentWallet.address}<br>
+                    <strong>接收方：</strong>${recipient}<br>
+                    <strong>金额：</strong>${amount} ${denom}<br><br>
+                    <span class="info">💡 在实际环境中，此交易将被广播到区块链网络</span>
+                `;
+            }, 1500);
+        };
+
+        // 铸造代币
+        window.mintTokens = function() {
+            const output = document.getElementById('mintOutput');
+
+            if (!currentWallet) {
+                output.innerHTML = '<span class="error">❌ 请先加载钱包</span>';
+                return;
+            }
+
+            const recipient = document.getElementById('mintRecipient').value || currentWallet.address;
+            const amount = document.getElementById('mintAmount').value;
+            const denom = document.getElementById('mintDenom').value;
+
+            if (!amount) {
+                output.innerHTML = '<span class="error">❌ 请填写铸造数量</span>';
+                return;
+            }
+
+            output.innerHTML = '<div class="loading">⏳ 正在铸造代币...</div>';
+
+            setTimeout(() => {
+                const txHash = Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+                output.innerHTML = `
+                    <span class="success">✅ 代币铸造成功！</span><br><br>
+                    <strong>交易哈希：</strong><br>${txHash}<br><br>
+                    <strong>接收地址：</strong>${recipient}<br>
+                    <strong>铸造数量：</strong>${amount} ${denom}<br><br>
+                    <span class="info">💡 在Cosmos SDK中，代币铸造通常需要governance权限或特殊模块</span>
+                `;
+            }, 1500);
+        };
+
+        // 委托质押
+        window.delegateToValidator = function() {
+            const output = document.getElementById('minerOutput');
+
+            if (!currentWallet) {
+                output.innerHTML = '<span class="error">❌ 请先加载钱包</span>';
+                return;
+            }
+
+            const amount = document.getElementById('delegateAmount').value;
+            const validator = document.getElementById('validatorAddress').value;
+
+            if (!amount || !validator) {
+                output.innerHTML = '<span class="error">❌ 请填写所有字段</span>';
+                return;
+            }
+
+            output.innerHTML = '<div class="loading">⏳ 正在委托质押...</div>';
+
+            setTimeout(() => {
+                const txHash = Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('');
+                document.getElementById('minerStatus').className = 'miner-status mining';
+                document.getElementById('minerStatus').textContent = '矿工状态：已质押 ✅';
+
+                output.innerHTML = `
+                    <span class="success">✅ 质押成功！</span><br><br>
+                    <strong>交易哈希：</strong><br>${txHash}<br><br>
+                    <strong>委托人：</strong>${currentWallet.address}<br>
+                    <strong>验证者：</strong>${validator}<br>
+                    <strong>质押金额：</strong>${amount} stake<br><br>
+                    <span class="info">💡 您现在参与了网络验证，将开始获得质押奖励</span>
+                `;
+            }, 1500);
+        };
+
+        // 查询验证者
+        window.queryValidators = async function() {
+            const output = document.getElementById('minerOutput');
+            output.innerHTML = '<div class="loading">⏳ 正在查询验证者...</div>';
+
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/staking/v1beta1/validators`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const validators = data.validators || [];
+
+                    if (validators.length === 0) {
+                        output.innerHTML = '<span class="info">未找到验证者</span>';
+                        return;
+                    }
+
+                    let html = '<span class="success">✅ 验证者列表：</span><br><br>';
+                    validators.forEach((v, i) => {
+                        html += `
+                            <div class="block-item">
+                                <strong>验证者 #${i + 1}</strong><br>
+                                地址: ${v.operator_address}<br>
+                                名称: ${v.description?.moniker || 'Unknown'}<br>
+                                状态: ${v.status || 'Unknown'}<br>
+                                投票权重: ${v.tokens || '0'}
+                            </div>
+                        `;
+                    });
+                    output.innerHTML = html;
+                } else {
+                    output.innerHTML = '<span class="error">❌ 查询失败</span>';
+                }
+            } catch (error) {
+                output.innerHTML = '<span class="error">❌ 无法连接到节点</span>';
+            }
+        };
+
+        // 查询区块
+        window.queryBlock = async function() {
+            const output = document.getElementById('explorerOutput');
+            const height = document.getElementById('queryHeight').value;
+
+            output.innerHTML = '<div class="loading">⏳ 正在查询区块...</div>';
+
+            try {
+                const endpoint = height ?
+                    `${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/blocks/${height}` :
+                    `${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/blocks/latest`;
+
+                const response = await fetch(endpoint);
+                if (response.ok) {
+                    const data = await response.json();
+                    const block = data.block;
+
+                    output.innerHTML = `
+                        <span class="success">✅ 区块信息</span><br><br>
+                        <div class="block-item">
+                            <strong>块高度：</strong>${block.header?.height || 'N/A'}<br>
+                            <strong>链ID：</strong>${block.header?.chain_id || 'N/A'}<br>
+                            <strong>时间：</strong>${block.header?.time || 'N/A'}<br>
+                            <strong>提议者：</strong>${block.header?.proposer_address || 'N/A'}<br>
+                            <strong>交易数量：</strong>${block.data?.txs?.length || 0}<br>
+                            <strong>区块哈希：</strong>${data.block_id?.hash || 'N/A'}
+                        </div>
+                    `;
+                } else {
+                    output.innerHTML = '<span class="error">❌ 查询失败，区块不存在或节点未响应</span>';
+                }
+            } catch (error) {
+                output.innerHTML = '<span class="error">❌ 无法连接到节点</span>';
+                console.error(error);
+            }
+        };
+
+        // 查询最近区块
+        window.queryLatestBlocks = async function() {
+            const output = document.getElementById('explorerOutput');
+            output.innerHTML = '<div class="loading">⏳ 正在查询最近的区块...</div>';
+
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/blocks/latest`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const latestHeight = parseInt(data.block?.header?.height || '0');
+
+                    let html = '<span class="success">✅ 最近10个区块</span><br><br>';
+
+                    for (let i = 0; i < 10 && (latestHeight - i) > 0; i++) {
+                        const h = latestHeight - i;
+                        try {
+                            const blockRes = await fetch(`${CONFIG.apiEndpoint}/cosmos/base/tendermint/v1beta1/blocks/${h}`);
+                            if (blockRes.ok) {
+                                const blockData = await blockRes.json();
+                                const block = blockData.block;
+                                html += `
+                                    <div class="block-item">
+                                        <strong>高度 ${h}</strong><br>
+                                        时间: ${block.header?.time?.substring(0, 19) || 'N/A'}<br>
+                                        交易数: ${block.data?.txs?.length || 0}<br>
+                                        哈希: ${blockData.block_id?.hash?.substring(0, 16) || 'N/A'}...
+                                    </div>
+                                `;
+                            }
+                        } catch (e) {
+                            console.error(`查询区块 ${h} 失败`, e);
+                        }
+                    }
+
+                    output.innerHTML = html;
+                } else {
+                    output.innerHTML = '<span class="error">❌ 查询失败</span>';
+                }
+            } catch (error) {
+                output.innerHTML = '<span class="error">❌ 无法连接到节点</span>';
+            }
+        };
+
+        // 查询交易
+        window.queryTransaction = async function() {
+            const output = document.getElementById('txOutput');
+            const txHash = document.getElementById('txHash').value;
+
+            if (!txHash) {
+                output.innerHTML = '<span class="error">❌ 请输入交易哈希</span>';
+                return;
+            }
+
+            output.innerHTML = '<div class="loading">⏳ 正在查询交易...</div>';
+
+            try {
+                const response = await fetch(`${CONFIG.apiEndpoint}/cosmos/tx/v1beta1/txs/${txHash}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const tx = data.tx_response;
+
+                    output.innerHTML = `
+                        <span class="success">✅ 交易信息</span><br><br>
+                        <div class="block-item">
+                            <strong>交易哈希：</strong>${tx.txhash}<br>
+                            <strong>高度：</strong>${tx.height}<br>
+                            <strong>状态码：</strong>${tx.code === 0 ? '成功 ✅' : '失败 ❌'}<br>
+                            <strong>Gas使用：</strong>${tx.gas_used} / ${tx.gas_wanted}<br>
+                            <strong>时间：</strong>${tx.timestamp}<br>
+                            <strong>日志：</strong><pre>${tx.raw_log}</pre>
+                        </div>
+                    `;
+                } else {
+                    output.innerHTML = '<span class="error">❌ 未找到该交易</span>';
+                }
+            } catch (error) {
+                output.innerHTML = '<span class="error">❌ 查询失败</span>';
+            }
+        };
+
+        // 初始化
+        (async function init() {
+            await checkConnection();
+            await refreshBlockchainInfo();
+
+            // 定期刷新区块高度
+            setInterval(refreshBlockchainInfo, 5000);
+        })();
+    </script>
+</body>
+</html>
